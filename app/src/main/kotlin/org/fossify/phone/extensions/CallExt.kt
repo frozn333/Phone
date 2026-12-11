@@ -1,7 +1,12 @@
 package org.fossify.phone.extensions
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
@@ -169,4 +174,27 @@ fun SimpleActivity.handleFullScreenNotificationsPermission(callback: (granted: B
             )
         }
     }
+}
+
+@SuppressLint("MissingPermission")
+fun Context.callBackAfterDelay(
+    number: String,
+    fallbackHandle: PhoneAccountHandle?,
+    delayMillis: Long
+) {
+    val appContext = applicationContext
+    Handler(Looper.getMainLooper()).postDelayed({
+        try {
+            val extras = Bundle().apply {
+                (appContext.config.getCustomSIM(number) ?: fallbackHandle)?.let {
+                    putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it)
+                }
+            }
+            appContext.telecomManager.placeCall(
+                Uri.fromParts(PhoneAccount.SCHEME_TEL, number, null),
+                extras
+            )
+        } catch (ignored: Exception) {
+        }
+    }, delayMillis)
 }

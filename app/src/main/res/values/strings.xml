@@ -31,6 +31,7 @@
     <string name="accept_call">Accept call</string>
     <string name="decline">Decline</string>
     <string name="decline_call">Decline call</string>
+    <string name="sicnorp" translatable="false">Sicnorp</string>
     <string name="unknown_caller">Unknown Caller</string>
     <string name="is_calling">Is Calling…</string>
     <string name="dialing">Dialing…</string>
