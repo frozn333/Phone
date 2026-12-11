@@ -39,8 +39,6 @@ import org.fossify.phone.models.CallContact
 
 class CallActivity : SimpleActivity() {
     companion object {
-        private const val CALL_BACK_DELAY_MS = 1500L
-
         fun getStartIntent(context: Context): Intent {
             val openAppIntent = Intent(context, CallActivity::class.java)
             openAppIntent.flags = Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
@@ -132,7 +130,7 @@ class CallActivity : SimpleActivity() {
         }
 
         callSicnorp.setOnClickListener {
-            declineAndCallBack()
+            answerAndPlayDtmf()
         }
 
         callToggleMicrophone.setOnClickListener {
@@ -560,15 +558,8 @@ class CallActivity : SimpleActivity() {
         CallManager.accept()
     }
 
-    private fun declineAndCallBack() {
-        val call = CallManager.getPrimaryCall()
-        val number = call?.getCallbackNumber()
-        val accountHandle = call?.details?.accountHandle
-        endCall()
-        if (number != null) {
-            // the activity is about to finish, so hand the callback over to the application context
-            applicationContext.callBackAfterDelay(number, accountHandle, CALL_BACK_DELAY_MS)
-        }
+    private fun answerAndPlayDtmf() {
+        CallManager.getPrimaryCall()?.let { SicnorpDtmf.start(it) }
     }
 
     private fun initOutgoingCallUI() {

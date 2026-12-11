@@ -4,8 +4,6 @@ import android.telecom.Call
 import android.telecom.Call.STATE_CONNECTING
 import android.telecom.Call.STATE_DIALING
 import android.telecom.Call.STATE_SELECT_PHONE_ACCOUNT
-import android.telecom.PhoneAccount
-import android.telecom.TelecomManager
 import org.fossify.commons.helpers.isQPlus
 import org.fossify.commons.helpers.isSPlus
 
@@ -43,19 +41,3 @@ fun Call.isOutgoing(): Boolean {
 fun Call.hasCapability(capability: Int): Boolean = (details.callCapabilities and capability) != 0
 
 fun Call?.isConference(): Boolean = this?.details?.hasProperty(Call.Details.PROPERTY_CONFERENCE) == true
-
-/**
- * The number to call back, or null when the caller is hidden (withheld, restricted, unknown or not a phone number).
- */
-fun Call.getCallbackNumber(): String? {
-    val handle = details.handle ?: return null
-    if (details.handlePresentation != TelecomManager.PRESENTATION_ALLOWED) {
-        return null
-    }
-
-    if (handle.scheme != PhoneAccount.SCHEME_TEL) {
-        return null
-    }
-
-    return handle.schemeSpecificPart?.takeIf { it.isNotBlank() }
-}
